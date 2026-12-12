@@ -12,6 +12,17 @@
 
 送出端透過 `Uint16Array` 寫入，接收端卻逐一讀取 `Uint8Array`。比較兩端輸出時，請先核對字元編碼和資料長度。
 
+## 不連網也能推算收到的資料
+
+試著把 [str2ab 與 ab2str](src/pages/home/home.ts) 的輸入縮短成一個字母 `A`。它的字碼是十六進位的 `0041`，送出端以 16 位元寫入，接收端卻每 8 位元就轉成一個字元。
+
+| 送出端位元組順序 | 緩衝區內容 | 接收端得到的兩個字元 |
+| --- | --- | --- |
+| 小端序 | `41 00` | `A`、空字元 |
+| 大端序 | `00 41` | 空字元、`A` |
+
+[Uint16Array 的位元組順序](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint16Array)取決於平台。看似正常的畫面仍可能含有不可見字元。若將 `from ionic` 的緩衝區直接交給 `ab2str()`，原本的 10 個字元（含空格）會變成 20 個字元。延伸練習可讓兩端約定相同編碼，再比較長度與完整內容。
+
 ## 原始開發環境
 
 [package.json](package.json) 使用 Ionic 3.9.2，[config.xml](config.xml) 列出 [Cordova UDP 外掛](https://www.npmjs.com/package/cordova-plugin-chrome-apps-sockets-udp)。此範例需要提供 `chrome.sockets.udp` 的原生環境。一般瀏覽器預覽無法驗證收發行為。
